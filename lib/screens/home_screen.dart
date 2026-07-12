@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../services/app_state.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -6,6 +8,18 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final appState = Provider.of<AppState>(context);
+    final progress = appState.userProgress;
+
+    // Retrieve active lesson details from local database if available
+    final currentLessonName = progress?.currentLesson ?? 'Chain Stitch (ch)';
+    final activeStitch = appState.stitches.firstWhere(
+      (s) => s.name == currentLessonName,
+      orElse: () => appState.stitches.isNotEmpty
+          ? appState.stitches.first
+          : throw Exception('No stitches loaded'),
+    );
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -36,7 +50,6 @@ class HomeScreen extends StatelessWidget {
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(20.0),
-                // Inner top-border styling already represented via decoration
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -60,12 +73,22 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Double Crochet Stitch (dc)',
+                      activeStitch.name,
                       style: theme.textTheme.headlineMedium,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                     Text(
-                      'Step 3 of 6: Yarn over hook, and insert the hook in the next stitch...',
+                      'Category: ${activeStitch.category} • ${activeStitch.difficulty}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.outline,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      activeStitch.steps.isNotEmpty
+                          ? 'Active Step: ${activeStitch.steps[0]}'
+                          : 'No steps defined for this stitch.',
                       style: theme.textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 16),

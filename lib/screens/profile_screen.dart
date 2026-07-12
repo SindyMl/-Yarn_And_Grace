@@ -9,6 +9,10 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appState = Provider.of<AppState>(context);
+    final progress = appState.userProgress;
+
+    final completedCount = progress?.completedStitches.length ?? 0;
+    final savedCount = progress?.savedPatterns.length ?? 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -107,8 +111,8 @@ class ProfileScreen extends StatelessWidget {
             _buildSectionHeader(context, 'Your Crafting Journey'),
             const SizedBox(height: 12),
 
-            _buildStatCard(context, 'Total Stitches Learned', '5 Stitches'),
-            _buildStatCard(context, 'Patterns In Progress', '2 Projects'),
+            _buildStatCard(context, 'Total Stitches Learned', '$completedCount Stitches'),
+            _buildStatCard(context, 'Patterns In Progress', '$savedCount Projects'),
             _buildStatCard(context, 'Offline Media Count', '4 files cached'),
 
             const SizedBox(height: 32),

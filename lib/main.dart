@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'data/database_helper.dart';
 import 'data/theme.dart';
 import 'screens/main_navigation_screen.dart';
 import 'services/app_state.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize local Hive database and seed with sample data
+  await DatabaseHelper.initDatabase();
+
   runApp(const YarnGraceApp());
 }
 
@@ -15,7 +20,11 @@ class YarnGraceApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (context) => AppState(),
+      create: (context) {
+        final state = AppState();
+        state.loadData(); // Load local storage content into state
+        return state;
+      },
       child: Consumer<AppState>(
         builder: (context, appState, child) {
           return MaterialApp(
